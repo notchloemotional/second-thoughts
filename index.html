@@ -137,8 +137,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7FB8
   .track .ctr .n{font-size:40px;min-width:48px}
   .track .ctr .p,.track .ctr .m{width:52px;height:52px;font-size:24px}
   #app.box,#app.decide,#app.memo{max-width:560px;margin:40px auto;border-radius:28px;min-height:calc(100vh - 80px);padding:0;overflow:hidden;box-shadow:0 2px 24px rgba(23,25,28,.08)}
-  .board{max-width:none}
-  .bcanvas{width:max(1800px,100%);height:1400px}
   .toast{bottom:32px}
 }
 /* Board */
@@ -176,6 +174,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7FB8
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .player{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:30;flex-direction:column;gap:14px}
 .player video{max-width:92vw;max-height:75vh}
+@media (min-width:900px){
+  .board{max-width:none}
+  .bcanvas{width:max(2000px,100%);height:1400px}
+  .bwrap{background-size:24px 24px}
+  .sticky{width:200px;min-height:200px;padding:16px;font-size:17px}
+  .txt{max-width:320px;font-size:22px}
+  .vid{width:280px}
+  .btop{top:20px;left:24px;right:24px}
+  .pill{padding:8px 16px 8px 8px;font-size:17px}.pill img{width:32px;height:32px;border-radius:16px}
+  .share{height:44px;padding:0 22px;font-size:15px}
+  .tools{left:24px}.tools button{width:48px;height:48px}
+  .panel{left:88px}
+}
 </style>
 
 <input type="file" id="fPhoto" accept="image/*" hidden>
@@ -426,7 +437,7 @@ views.memo = o => {
   document.getElementById('mk').onclick = () => {
     o.status = 'letgo';
     o.board = { bg: '#F5F5F2', font: 'clean', items: [] };
-    if (o.photo) o.board.items.push({ id: uid(), type: 'photo', x: 60, y: 90, w: 180, src: o.photo });
+    if (o.photo) o.board.items.push({ id: uid(), type: 'photo', x: innerWidth >= 900 ? 120 : 70, y: 90, w: innerWidth >= 900 ? 230 : 180, src: o.photo });
     save(); location.hash = '#board-' + o.id;
   };
   document.getElementById('no').onclick = () => { o.status = 'letgo'; save(); toast('Wishing ' + o.name + ' a good home.'); location.hash = '#home'; };
@@ -476,7 +487,12 @@ function bindBoard(o) {
   const b = o.board, bw = document.getElementById('bw'), bc = document.getElementById('bc');
   // load video sources
   bc.querySelectorAll('video[data-m]').forEach(async v => { const blob = await getMedia(v.dataset.m); if (blob) { v.src = URL.createObjectURL(blob) + '#t=0.1'; } });
-  const centre = () => { const k = b.items.length % 6; return { x: Math.round(bw.scrollLeft + 70 + (k % 2) * 150), y: Math.round(bw.scrollTop + 90 + Math.floor(k / 2) * 170) }; };
+  const centre = () => {
+    const wide = bw.clientWidth >= 900, step = wide ? 270 : 150, rowH = wide ? 270 : 170, x0 = wide ? 120 : 70;
+    const cols = Math.max(1, Math.floor((bw.clientWidth - x0) / step)), rows = Math.max(1, Math.floor((bw.clientHeight - 100) / rowH));
+    const k = b.items.length % (cols * rows);
+    return { x: Math.round(bw.scrollLeft + x0 + (k % cols) * step), y: Math.round(bw.scrollTop + 90 + Math.floor(k / cols) * rowH) };
+  };
 
   app.querySelectorAll('[data-add]').forEach(btn => btn.onclick = async () => {
     const kind = btn.dataset.add, p = centre();
