@@ -55,6 +55,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7FB8
 .ocard .bar{margin:0}
 .oname{font-weight:600;font-size:16px}
 .oname.lg{font:600 18px Sora,sans-serif}
+.delbtn{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #E7B4AF;background:#fff;color:#B3261E;font:600 14px Inter,sans-serif;cursor:pointer}
+.editbtn{height:40px;padding:0 6px;border:0;background:none;color:var(--teal);font:600 15px Inter,sans-serif;cursor:pointer}
+.orow{display:flex;gap:14px;align-items:center}
+.split{display:flex;flex-direction:column;flex:1}.split .main{flex:1;display:flex;flex-direction:column}
+.desk{display:none!important}
+.addtile{border:2px dashed var(--line2);border-radius:24px;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:var(--muted);font-weight:600;min-height:360px}
+.addtile span{width:56px;height:56px;border-radius:28px;background:var(--mint);color:var(--teal);font-size:28px;display:flex;align-items:center;justify-content:center}
 .golink{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:var(--mint);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}
 .empty{margin:40px 20px;padding:28px;border:2px dashed var(--line2);border-radius:20px;text-align:center;color:var(--muted)}
 /* New */
@@ -96,6 +103,44 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7FB8
 </style>
 
 <style>
+/* Desktop */
+@media (min-width:900px){
+  body{background:var(--bg)}
+  #app{max-width:none;padding:48px clamp(40px,6vw,96px)}
+  .desk{display:flex!important}.mob{display:none!important}
+  h1{font-size:40px}
+  #app.home>div:first-child{padding:0!important}
+  .editbtn{height:52px;padding:0 32px;border-radius:26px;background:var(--teal);color:#fff;font-size:16px}
+  .editbtn:hover{background:var(--teal-d)}
+  .home .olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;padding:40px 0 0}
+  .home .ocard,.home .ocard.big{padding:0;gap:0;overflow:hidden;border-radius:24px;position:relative}
+  .home .ocard.row{flex-direction:column;align-items:stretch}
+  .home .orow{flex-direction:column;align-items:stretch;gap:0}
+  .home .ocard img,.home .ocard .ph{width:100%!important;height:240px!important;border-radius:0!important;font-size:52px!important}
+  .home .otext{padding:18px 20px 4px}
+  .home .oname{font:600 20px Sora,sans-serif}
+  .home .obar{margin:10px 20px 22px!important}
+  .home .ocard.row .otext{padding-bottom:8px}
+  .home .golink{align-self:flex-start;margin:4px 20px 20px}
+  .home .delbtn{position:absolute;right:14px;top:14px;box-shadow:0 2px 6px rgba(23,25,28,.12)}
+  .home .empty{margin:40px 0}
+  .split{display:grid!important;grid-template-columns:minmax(320px,480px) minmax(0,1fr);gap:64px;align-items:start;flex:1}
+  .split .main{display:flex;flex-direction:column;min-height:100%;max-width:720px}
+  .split .main .pad{padding-left:0;padding-right:0}
+  .split .main h1{padding:0!important;margin-bottom:8px}
+  .back{font-size:15px;font-weight:600;text-decoration:none;color:var(--teal);margin-bottom:24px}
+  .new .photo-drop{height:min(640px,70vh);border-radius:28px}
+  .hero{width:100%;aspect-ratio:1;object-fit:cover;border-radius:28px;background:#ECEDE9;margin-bottom:20px}
+  .track .thead{padding:0}.track .thead img{display:none}
+  .track .counters{padding:0}.track .ready{margin:0 0 16px}
+  .track .ctr{min-height:108px;padding:0 20px 0 28px;font-size:20px}
+  .track .ctr .n{font-size:40px;min-width:48px}
+  .track .ctr .p,.track .ctr .m{width:52px;height:52px;font-size:24px}
+  #app.box,#app.decide,#app.memo{max-width:560px;margin:40px auto;border-radius:28px;min-height:calc(100vh - 80px);padding:0;overflow:hidden;box-shadow:0 2px 24px rgba(23,25,28,.08)}
+  .board{max-width:none}
+  .bcanvas{width:max(1800px,100%);height:1400px}
+  .toast{bottom:32px}
+}
 /* Board */
 .board{position:fixed;inset:0;max-width:440px;margin:0 auto;display:flex;flex-direction:column}
 .bwrap{flex:1;overflow:auto;background-image:radial-gradient(rgba(23,25,28,.16) 1px,transparent 1px);background-size:22px 22px;position:relative;touch-action:pan-x pan-y}
@@ -228,32 +273,55 @@ views.home = () => {
     const t = trial(o); return t.ready ? `Day ${t.total} of ${t.total} · Ready to decide` : `Day ${t.day} of ${t.total} · ${t.left} day${t.left === 1 ? '' : 's'} left`;
   };
   const pct = o => { if (!o.startedAt) return 0; const t = trial(o); return t.ready ? 100 : Math.round(100 * t.day / t.total); };
+  const del = o => editing ? `<button type="button" class="delbtn" data-del="${o.id}" aria-label="Delete ${esc(o.name)}">Delete</button>` : '';
   const card = (o, big) => `
-    <a class="ocard${big ? ' big' : ''}" href="${routeFor(o)}">
-      <div style="display:flex;gap:14px;align-items:center">${thumb(o, big ? 72 : 56)}
-        <div><div class="oname${big ? ' lg' : ''}">${esc(o.name)}</div><div class="small muted" style="font-size:14px">${line(o)}</div></div></div>
-      <div class="bar" style="height:${big ? 8 : 6}px"><i style="width:${pct(o)}%;height:100%"></i></div>
-    </a>`;
+    <${editing ? 'div' : 'a'} class="ocard${big ? ' big' : ''}" ${editing ? '' : `href="${routeFor(o)}"`}>
+      <div class="orow">${thumb(o, big ? 72 : 56)}
+        <div class="grow otext"><div class="oname${big ? ' lg' : ''}">${esc(o.name)}</div><div class="small muted" style="font-size:14px">${line(o)}</div></div>${del(o)}</div>
+      <div class="bar obar" style="height:${big ? 8 : 6}px"><i style="width:${pct(o)}%;height:100%"></i></div>
+    </${editing ? 'div' : 'a'}>`;
   const done = o => `
     <div class="ocard row">${thumb(o, 56)}
-      <div class="grow"><div class="oname">${esc(o.name)}</div><div class="small muted" style="font-size:14px">${o.status === 'kept' ? 'Kept on purpose' : 'Passed on'}</div></div>
-      ${o.status === 'letgo' ? (o.board ? `<a class="golink" href="#board-${o.id}">Go to the board →</a>` : `<a class="golink" href="#memo-${o.id}">Make a board →</a>`) : ''}
+      <div class="grow otext"><div class="oname">${esc(o.name)}</div><div class="small muted" style="font-size:14px">${o.status === 'kept' ? 'Kept on purpose' : 'Passed on'}</div></div>
+      ${editing ? del(o) : o.status === 'letgo' ? (o.board ? `<a class="golink" href="#board-${o.id}">Go to the board →</a>` : `<a class="golink" href="#memo-${o.id}">Make a board →</a>`) : ''}
     </div>`;
   app.innerHTML = `
-  <div style="padding:32px 20px 0"><h1>Your objects</h1></div>
-  ${list.length ? `<div class="olist">${active.map((o, i) => card(o, i === 0)).join('')}${rest.map(done).join('')}</div>`
-  : `<div class="empty"><h2 style="color:var(--ink)">Something you can't decide on?</h2><p>Give it some time apart before you choose.</p></div>`}
+  <div style="padding:32px 20px 0;display:flex;justify-content:space-between;align-items:center"><h1>Your objects</h1>${list.length ? `<button type="button" class="editbtn" id="ed">${editing ? 'Done' : 'Edit'}</button>` : ''}</div>
+  ${list.length ? `<div class="olist">${active.map((o, i) => card(o, i === 0)).join('')}${rest.map(done).join('')}<a class="addtile desk" href="#new"><span>+</span>Start an object</a></div>`
+  : `<div class="empty"><h2 style="color:var(--ink)">Something you can't decide on?</h2><p>Give it some time apart before you choose.</p><a class="btn desk" href="#new" style="width:auto;padding:0 32px;margin:20px auto 0">Start an object</a></div>`}
   <div class="grow"></div>
-  <div class="pad"><a class="btn" href="#new"><span style="font-size:22px;line-height:1;margin-right:8px">+</span>Start an object</a></div>`;
+  <div class="pad mob"><a class="btn" href="#new"><span style="font-size:22px;line-height:1;margin-right:8px">+</span>Start an object</a></div>`;
+  const ed = document.getElementById('ed'); if (ed) ed.onclick = () => { editing = !editing; views.home(); };
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmDelete(find(b.dataset.del)));
 };
+
+let editing = false;
+function confirmDelete(o) {
+  if (!o) return;
+  const s = document.createElement('div'); s.className = 'sheet';
+  s.innerHTML = `<div role="dialog" aria-label="Delete object"><h2>Delete ${esc(o.name)}?</h2><span class="muted">Its counts${o.board ? ' and memo board' : ''} will be removed from this device. This can't be undone.</span>
+    <button type="button" class="btn" id="yes" style="background:#B3261E">Delete</button><button type="button" class="btn link" id="no">Cancel</button></div>`;
+  document.body.appendChild(s);
+  s.onclick = e => { if (e.target === s) s.remove(); };
+  s.querySelector('#no').onclick = () => s.remove();
+  s.querySelector('#yes').onclick = async () => {
+    const vids = o.board ? o.board.items.filter(i => i.type === 'video').map(i => i.mediaId) : [];
+    store.objects = store.objects.filter(x => x !== o); save(); s.remove();
+    if (!store.objects.length) editing = false;
+    views.home();
+    try { const d = await db(); const t = d.transaction('m', 'readwrite'); vids.forEach(id => t.objectStore('m').delete(id)); } catch (e) {}
+  };
+}
 
 let draft = null;
 views.new = () => {
   if (!draft) draft = { photo: null, name: '', pronoun: 'skip', days: 14, custom: 21 };
   const pr = [['he','He'],['she','She'],['they','They'],['it','It'],['skip','Skip']];
   const ln = [7, 14, 30, 'custom'];
-  app.innerHTML = `
-  <button type="button" class="photo-drop" id="ph">${draft.photo ? `<img src="${draft.photo}" alt="Your object">` : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>Add a photo`}</button>
+  app.innerHTML = `<div class="split"><div class="side">
+  <a class="back desk" href="#home">← Your objects</a>
+  <button type="button" class="photo-drop" id="ph">${draft.photo ? `<img src="${draft.photo}" alt="Your object">` : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0E6B5C" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>Add a photo`}</button></div><div class="main">
+  <h1 class="desk" style="font-size:36px;padding:0 20px">Start an object</h1>
   <div class="pad stack" style="gap:16px">
     <div><label class="label" for="nm">Name</label><input id="nm" class="field" style="font:600 18px Sora,sans-serif" placeholder="e.g. Teddy bear" value="${esc(draft.name)}" maxlength="40"></div>
     <div><div style="display:flex;justify-content:space-between"><span class="label">Pronoun</span><span class="small muted">Optional</span></div>
@@ -266,7 +334,7 @@ views.new = () => {
     </div>
   </div>
   <div class="grow"></div>
-  <div class="pad stack"><button type="button" class="btn" id="go">Start a trial separation</button><a class="btn link" href="#home">Cancel</a></div>`;
+  <div class="pad stack"><button type="button" class="btn" id="go">Start a trial separation</button><a class="btn link" href="#home">Cancel</a></div></div></div>`;
   const nm = document.getElementById('nm');
   nm.oninput = () => { draft.name = nm.value; };
   document.getElementById('ph').onclick = async () => {
@@ -304,10 +372,12 @@ views.box = o => {
 let lastHit = '', adding = false;
 views.track = o => {
   const t = trial(o); const pct = Math.round(100 * Math.max(0, t.day) / t.total);
-  app.innerHTML = `
+  app.innerHTML = `<div class="split"><div class="side">
+  <a class="back desk" href="#home">← Your objects</a>
+  ${o.photo ? `<img class="hero desk" src="${o.photo}" alt="${esc(o.name)}">` : ''}
   <div class="thead">${o.photo ? `<img src="${o.photo}" alt="">` : ''}
     <div class="grow"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 18px Sora,sans-serif">${esc(o.name)} · Day ${t.day}</span><span class="small muted">${t.left} day${t.left === 1 ? '' : 's'} left</span></div>
-    <div class="bar"><i style="width:${pct}%"></i></div></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div></div></div></div><div class="main">
   ${t.ready ? `<div class="ready">Time's up. You can decide now.</div>` : ''}
   <div class="counters">
     ${o.counters.map(c => `<div class="ctr ${lastHit === c.id ? 'hit' : ''}"><span>${esc(c.label)}</span><span style="display:flex;align-items:center;gap:10px"><button type="button" class="m" data-m="${c.id}" aria-label="Take one away: ${esc(c.label)}" ${c.n ? '' : 'disabled'}>−</button><span class="n" aria-live="polite">${c.n}</span><button type="button" class="p" data-c="${c.id}" aria-label="Add one: ${esc(c.label)}">+</button></span></div>`).join('')}
@@ -315,7 +385,7 @@ views.track = o => {
       : `<button type="button" class="addown" id="ao"><span>+</span>Add your own</button>`}
   </div>
   <div class="grow"></div>
-  <div class="pad stack">${t.ready ? `<a class="btn" href="#decide-${o.id}">Go to decision day</a>` : `<button type="button" class="btn ghost" id="early">Decide now</button>`}<a class="btn link" href="#home">All objects</a></div>`;
+  <div class="pad stack">${t.ready ? `<a class="btn" href="#decide-${o.id}">Go to decision day</a>` : `<button type="button" class="btn ghost" id="early">Decide now</button>`}<a class="btn link mob" href="#home">All objects</a></div></div></div>`;
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     const c = o.counters.find(x => x.id === b.dataset.c); c.n++; lastHit = c.id; save(); views.track(o);
   });
@@ -440,7 +510,7 @@ function bindBoard(o) {
       el.onpointermove = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-        it.x = Math.max(0, Math.min(860, ox + dx)); it.y = Math.max(0, Math.min(1360, oy + dy));
+        it.x = Math.max(0, Math.min(bc.clientWidth - 40, ox + dx)); it.y = Math.max(0, Math.min(bc.clientHeight - 40, oy + dy));
         el.style.left = it.x + 'px'; el.style.top = it.y + 'px';
       };
       el.onpointerup = () => {
@@ -523,8 +593,10 @@ function shareSheet(o) {
 function render() {
   document.querySelectorAll('.sheet,.player,.toast').forEach(x => x.remove());
   const h = (location.hash || '#home').slice(1);
+  app.className = (h.match(/^[a-z]+/) || ['home'])[0];
   const m = h.match(/^(box|track|decide|memo|board)-([a-z0-9]+)$/);
   window.scrollTo(0, 0);
+  if (h !== 'home' && h !== '') editing = false;
   if (h === 'new') { views.new(); return; }
   if (m) {
     const o = find(m[2]);
